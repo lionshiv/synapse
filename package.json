@@ -1,0 +1,65 @@
+{
+  "name": "synapse",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/patch-next-network.js",
+    "dev": "next dev",
+    "detect:lan": "node scripts/detect-lan.js",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "prisma:generate": "prisma generate",
+    "prisma:seed": "prisma db seed",
+    "verify:flow": "tsx scripts/verify_order_flow.ts",
+    "verify:full": "tsx scripts/verify_full_flow.ts",
+    "verify:cart": "tsx scripts/verify_cart_and_checkout.ts",
+    "verify:inventory": "tsx scripts/verify_retailer_inventory.ts",
+    "verify:demand": "tsx scripts/verify_demand_intelligence.ts",
+    "verify:delete": "tsx scripts/verify_inventory_deletion.ts",
+    "verify:sorting": "tsx scripts/verify_sorting.ts",
+    "verify:auth": "tsx scripts/verify_phase1_auth.ts",
+    "verify:register": "tsx scripts/verify_phase2_registration.ts",
+    "verify:dashboards": "tsx scripts/verify_phase3_dashboards.ts",
+    "verify:admin": "tsx scripts/verify_phase4_admin.ts",
+    "verify:relationships": "tsx scripts/verify_phase5_demand_relationships.ts",
+    "verify:integration": "tsx scripts/verify_phase6_integration.ts",
+    "verify:header": "tsx scripts/verify_authenticated_header.ts",
+    "verify:store": "tsx scripts/verify_customer_store_inventory.ts",
+    "verify:retailer-isolation": "tsx scripts/verify_retailer_isolation.ts",
+    "verify:mobile-nav": "tsx scripts/verify_customer_mobile_nav.ts",
+    "reset:baseline": "tsx scripts/reset_baseline.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@mantine/core": "^9.6.2",
+    "@mantine/hooks": "^9.6.2",
+    "@mantine/notifications": "^9.6.2",
+    "@prisma/client": "^6.19.3",
+    "@tanstack/react-query": "^5.103.2",
+    "next": "16.3.6",
+    "prisma": "^6.19.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-hook-form": "^7.88.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.6",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "prisma@6.19.3": true,
+    "unrs-resolver@1.12.2": true
+  }
+}

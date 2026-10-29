@@ -1,0 +1,190 @@
+// Prisma maps these TypeScript-friendly models to PostgreSQL tables.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  RETAILER
+  SUPPLIER
+  MANUFACTURER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?  @unique
+  phone     String?  @unique
+  password  String   @default("")
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders       Order[]       @relation("CustomerOrders")
+  retailer     Retailer?
+  supplier     Supplier?
+  manufacturer Manufacturer?
+}
+
+model Retailer {
+  id             String      @id @default(cuid())
+  userId         String?     @unique
+  name           String
+  category       String?     @default("General Store")
+  customCategory String?
+  address        String
+  latitude       Float
+  longitude      Float
+  distance       Float?
+  phone          String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  inventory      Inventory[]
+  orders         Order[]
+  bills          Bill[]
+}
+
+model Supplier {
+  id             String            @id @default(cuid())
+  userId         String            @unique
+  companyName    String
+  category       String
+  customCategory String?
+  address        String?           @default("Latur Industrial Area")
+  latitude       Float?            @default(18.4088)
+  longitude      Float?            @default(76.5604)
+  distance       Float?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products       SupplierProduct[]
+}
+
+model SupplierProduct {
+  id         String   @id @default(cuid())
+  supplierId String
+  productId  String
+  createdAt  DateTime @default(now())
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([supplierId, productId])
+}
+
+model Manufacturer {
+  id             String                @id @default(cuid())
+  userId         String                @unique
+  companyName    String
+  category       String
+  customCategory String?
+  address        String?               @default("Latur MIDC Manufacturing Zone")
+  latitude       Float?                @default(18.3984)
+  longitude      Float?                @default(76.5658)
+  distance       Float?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products       ManufacturerProduct[]
+}
+
+model ManufacturerProduct {
+  id             String       @id @default(cuid())
+  manufacturerId String
+  productId      String
+  createdAt      DateTime     @default(now())
+  manufacturer   Manufacturer @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([manufacturerId, productId])
+}
+
+model Product {
+  id                   String                @id @default(cuid())
+  name                 String
+  category             String
+  description          String
+  price                Decimal               @db.Decimal(10, 2)
+  sku                  String                @unique
+  isActive             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  inventory            Inventory[]
+  orderItems           OrderItem[]
+  billItems            BillItem[]
+  supplierProducts     SupplierProduct[]
+  manufacturerProducts ManufacturerProduct[]
+}
+
+model Inventory {
+  id         String   @id @default(cuid())
+  retailerId String
+  productId  String
+  quantity   Int      @default(0)
+  price      Decimal? @db.Decimal(10, 2)
+  updatedAt  DateTime @updatedAt
+  retailer   Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id])
+
+  @@unique([retailerId, productId])
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique
+  customerId  String
+  retailerId  String
+  status      OrderStatus @default(PENDING)
+  total       Decimal     @db.Decimal(10, 2)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  customer    User        @relation("CustomerOrders", fields: [customerId], references: [id])
+  retailer    Retailer    @relation(fields: [retailerId], references: [id])
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+  subtotal  Decimal @db.Decimal(10, 2)
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Bill {
+  id         String     @id @default(cuid())
+  billNumber String     @unique
+  retailerId String
+  total      Decimal    @db.Decimal(10, 2)
+  createdAt  DateTime   @default(now())
+  retailer   Retailer   @relation(fields: [retailerId], references: [id])
+  items      BillItem[]
+}
+
+model BillItem {
+  id        String  @id @default(cuid())
+  billId    String
+  productId String
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+  subtotal  Decimal @db.Decimal(10, 2)
+  bill      Bill    @relation(fields: [billId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+}
