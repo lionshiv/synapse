@@ -28,7 +28,8 @@
     "verify:store": "tsx scripts/verify_customer_store_inventory.ts",
     "verify:retailer-isolation": "tsx scripts/verify_retailer_isolation.ts",
     "verify:mobile-nav": "tsx scripts/verify_customer_mobile_nav.ts",
-    "reset:baseline": "tsx scripts/reset_baseline.ts"
+    "reset:baseline": "tsx scripts/reset_baseline.ts",
+    "postinstall": "prisma generate"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
